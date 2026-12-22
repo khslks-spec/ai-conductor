@@ -1,0 +1,22 @@
+# Build outputs
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/captures/
+.gradle/
+build/
+*.apk
+*.aab
+*.iml
+.idea/
+_site/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Never commit secrets
+.env
+*.keystore
+*.jks

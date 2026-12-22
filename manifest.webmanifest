@@ -1,0 +1,33 @@
+{
+  "name": "AI 지휘자 · 무료 3AI",
+  "short_name": "AI지휘자",
+  "description": "제미나이 · Groq · OpenRouter 세 AI에 동시에 묻고 지휘자 AI가 최종 결론을 정리해 주는 무료 AI 비교 앱",
+  "lang": "ko",
+  "dir": "ltr",
+  "display": "standalone",
+  "orientation": "portrait",
+  "start_url": "./",
+  "scope": "./",
+  "theme_color": "#2563eb",
+  "background_color": "#0b1120",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
