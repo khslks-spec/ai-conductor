@@ -4,7 +4,7 @@
 지휘자 AI가 공통점·차이점을 비교해 **최종 결론 하나**로 정리해 주는 무료 AI 비교 앱입니다.
 
 - 🌐 **홈 화면 앱(PWA)**: https://khslks-spec.github.io/ai-conductor/
-- 📱 **Android APK (Release v1.0.0)**: https://github.com/khslks-spec/ai-conductor/releases/download/v1.0.0/ai-conductor-v1.0.0.apk
+- 📱 **Android APK (Release v1.1.0)**: https://github.com/khslks-spec/ai-conductor/releases/download/v1.1.0/ai-conductor-v1.1.0.apk
 
 ## 사용법
 
@@ -14,6 +14,23 @@
    - Groq: https://console.groq.com/keys
    - OpenRouter: https://openrouter.ai/keys
 3. 질문을 입력하고 **지휘 실행**을 누릅니다.
+   - 아래 **📎 사진·파일** 버튼으로 사진·PDF·문서(txt·md·csv·json·코드 등)를 첨부해 물어볼 수도 있습니다.
+   - 세 AI 답변 카드가 먼저 나오고, **🎼 지휘자 최종 결론**은 그 아래(맨 끝)에 표시됩니다.
+
+## 업데이트 내역
+
+### v1.1.0 (2026-12-22)
+- 📎 **사진·파일 첨부**: 사진(JPG·PNG·WebP·GIF, 큰 사진은 최대 1600px·JPEG 0.85로 자동 압축), PDF(최대 10MB), 문서·코드 파일(최대 30,000자)을 첨부해 3개 AI에 동시에 질문.
+  - **Gemini**: 사진·PDF를 `inlineData`로 직접 읽음.
+  - **OpenRouter**: 사진을 멀티모달 `image_url`로 전송(모델이 이미지를 지원하지 않으면 글 전용으로 자동 재시도하고 카드에 안내).
+  - **Groq**: 글 전용 모델이라 사진은 제외(카드에 안내), 문서·코드 내용은 전달.
+  - 기록에는 파일 이름·크기만 저장하고 사진 원본(base64)은 저장하지 않아 `localStorage` 용량을 지킵니다.
+- 🎼 **최종 결론 위치 변경**: `지휘자 최종 결론` 카드를 세 AI 답변 카드 **맨 아래**로 옮겼습니다.
+- Android WebView 파일 선택기(`onShowFileChooser`) 추가 — 앱에서도 사진·파일 첨부 가능, `versionCode 2` / `versionName 1.1.0`.
+- API 키 저장 방식(`localStorage` 키 이름·형식)은 v1.0.0과 동일해 그대로 유지되며, v1.0.0 APK 위에 덮어 설치 가능(같은 서명 키).
+
+### v1.0.0 (2026-12-22)
+- 최초 공개: 제미나이 · Groq · OpenRouter 무료 3AI 동시 질문 + 지휘자 최종 종합, PWA + Android APK.
 
 > API 키는 이 기기 브라우저의 `localStorage`(안드로이드 앱은 WebView 저장소)에만 저장되며
 > 어떤 서버도 거치지 않고 각 AI 공식 서버로만 직접 전송됩니다.
@@ -37,9 +54,10 @@
   `https://khslks-spec.github.io/ai-conductor/` 에 배포됩니다.
   (루트의 `index.html`·`manifest.webmanifest`·`sw.js`·아이콘을 그대로 사용)
 - **Android APK**: `android/` 프로젝트를 `gradle assembleDebug`로 빌드합니다.
-  `compileSdk 34` / `targetSdk 34` / `minSdk 24`, `INTERNET` 권한, `usesCleartextTraffic="false"`.
+  `compileSdk 34` / `targetSdk 34` / `minSdk 24`, `versionCode 2` / `versionName 1.1.0`, `INTERNET` 권한, `usesCleartextTraffic="false"`.
   `MainActivity.java`: `file:///android_asset/index.html` 로드, JavaScript·DOM storage·file 액세스 허용,
-  외부 링크는 시스템 브라우저로 열기, 뒤로가기(두 번 누르면 종료), 클립보드 복사 브리지.
+  외부 링크는 시스템 브라우저로 열기, 뒤로가기(두 번 누르면 종료), 클립보드 복사 브리지,
+  파일 선택기(`onShowFileChooser` → `ACTION_GET_CONTENT`, 다중 선택).
 - `deploy/*.yml` 은 GitHub Actions 자동 빌드용 워크플로입니다. Pickle GitHub 연결 앱에
   `workflows` 권한이 없어 `.github/workflows/`로 직접 푸시하지 못했습니다.
   GitHub 웹에서 `.github/workflows/build-apk.yml`, `.github/workflows/pages.yml` 파일을

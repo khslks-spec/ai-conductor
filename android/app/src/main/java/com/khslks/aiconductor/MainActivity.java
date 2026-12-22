@@ -13,6 +13,7 @@ import android.os.Bundle;
 import android.os.Message;
 import android.view.Window;
 import android.webkit.JavascriptInterface;
+import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
@@ -20,6 +21,8 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 import android.widget.Toast;
+
+import java.util.ArrayList;
 
 /**
  * AI 지휘자 · 무료 3AI — Android WebView 래퍼.
@@ -29,8 +32,11 @@ public class MainActivity extends Activity {
 
     private static final String START_URL = "file:///android_asset/index.html";
 
+    private static final int FILE_CHOOSER_REQUEST_CODE = 1001;
+
     private WebView webView;
     private long lastBackPress = 0;
+    private ValueCallback<Uri[]> filePathCallback;
 
     @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface", "JavascriptInterface"})
     @Override
@@ -106,6 +112,54 @@ public class MainActivity extends Activity {
                 resultMsg.sendToTarget();
                 return true;
             }
+
+            @Override
+            public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
+                // 이전 콜백이 남아 있으면 먼저 null 로 정리 (WebView 멈춤 방지)
+                if (filePathCallback != null) {
+                    filePathCallback.onReceiveValue(null);
+                    filePathCallback = null;
+                }
+                filePathCallback = callback;
+
+                Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
+                intent.addCategory(Intent.CATEGORY_OPENABLE);
+                intent.setType("*/*");
+                intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+
+                // index.html 의 accept 속성에서 MIME 타입 목록 구성
+                ArrayList<String> mimeTypes = new ArrayList<>();
+                String[] acceptTypes = params != null ? params.getAcceptTypes() : null;
+                if (acceptTypes != null) {
+                    for (String raw : acceptTypes) {
+                        if (raw == null) continue;
+                        for (String token : raw.split(",")) {
+                            String t = token.trim().toLowerCase();
+                            if (t.isEmpty()) continue;
+                            String mime = null;
+                            if (t.startsWith(".")) {
+                                mime = mimeFromExtension(t);
+                            } else if (t.contains("/")) {
+                                mime = t;
+                            }
+                            if (mime != null && !mimeTypes.contains(mime)) mimeTypes.add(mime);
+                        }
+                    }
+                }
+                if (!mimeTypes.isEmpty()) {
+                    intent.putExtra(Intent.EXTRA_MIME_TYPES, mimeTypes.toArray(new String[0]));
+                }
+
+                try {
+                    startActivityForResult(Intent.createChooser(intent, "사진·파일 선택"), FILE_CHOOSER_REQUEST_CODE);
+                    return true;
+                } catch (ActivityNotFoundException e) {
+                    filePathCallback = null;
+                    if (callback != null) callback.onReceiveValue(null);
+                    Toast.makeText(MainActivity.this, "파일 선택 앱을 찾을 수 없어요.", Toast.LENGTH_SHORT).show();
+                    return false;
+                }
+            }
         });
 
         root.addView(webView);
@@ -142,6 +196,57 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        if (requestCode != FILE_CHOOSER_REQUEST_CODE) {
+            super.onActivityResult(requestCode, resultCode, data);
+            return;
+        }
+        ValueCallback<Uri[]> callback = filePathCallback;
+        filePathCallback = null;
+        if (callback == null) return;
+        if (resultCode != RESULT_OK || data == null) {
+            callback.onReceiveValue(null);
+            return;
+        }
+        ArrayList<Uri> uris = new ArrayList<>();
+        ClipData clipData = data.getClipData();
+        if (clipData != null) {
+            // 여러 장/여러 파일 선택
+            for (int i = 0; i < clipData.getItemCount(); i++) {
+                Uri uri = clipData.getItemAt(i).getUri();
+                if (uri != null) uris.add(uri);
+            }
+        } else if (data.getData() != null) {
+            // 한 개 선택
+            uris.add(data.getData());
+        }
+        callback.onReceiveValue(uris.isEmpty() ? null : uris.toArray(new Uri[0]));
+    }
+
+    private String mimeFromExtension(String ext) {
+        switch (ext) {
+            case ".jpg": case ".jpeg": return "image/jpeg";
+            case ".png": return "image/png";
+            case ".webp": return "image/webp";
+            case ".gif": return "image/gif";
+            case ".bmp": return "image/bmp";
+            case ".heic": case ".heif": return "image/heic";
+            case ".pdf": return "application/pdf";
+            case ".txt": case ".md": case ".log": case ".ini": case ".yml": case ".yaml":
+            case ".bas": case ".vba": case ".sql": case ".ts": return "text/plain";
+            case ".csv": return "text/csv";
+            case ".json": return "application/json";
+            case ".xml": return "text/xml";
+            case ".html": case ".htm": return "text/html";
+            case ".css": return "text/css";
+            case ".js": return "text/javascript";
+            case ".py": return "text/x-python";
+            case ".java": return "text/x-java-source";
+            default: return null;
+        }
+    }
+
+    @Override
     public void onBackPressed() {
         if (webView != null && webView.canGoBack()) {
             webView.goBack();
@@ -158,6 +263,10 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (filePathCallback != null) {
+            filePathCallback.onReceiveValue(null);
+            filePathCallback = null;
+        }
         if (webView != null) {
             webView.loadUrl("about:blank");
             webView.removeJavascriptInterface("AndroidBridge");

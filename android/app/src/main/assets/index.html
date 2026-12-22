@@ -52,7 +52,7 @@
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Malgun Gothic", sans-serif; }
-  body { min-height: 100dvh; display: flex; flex-direction: column; padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+  body { min-height: 100dvh; display: flex; flex-direction: column; padding-bottom: calc(124px + env(safe-area-inset-bottom)); }
   .wrap { width: 100%; max-width: 960px; margin: 0 auto; padding: 0 16px; }
 
   header {
@@ -229,6 +229,26 @@
     z-index: 40; max-width: 90vw; text-align: center;
   }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* v1.1.0: 첨부파일 · 맨 아래 최종 결론 */
+  .ver-badge { display:inline-block; font-size:10.5px; font-weight:700; color:var(--accent); background:var(--accent-soft); border:1px solid color-mix(in srgb, var(--accent) 30%, transparent); padding:1px 6px; border-radius:999px; margin-left:4px; vertical-align:middle; }
+  .composer-stack { max-width:960px; margin:0 auto; }
+  .file-input-hidden { position:absolute; width:1px; height:1px; opacity:0; overflow:hidden; pointer-events:none; }
+  .attach-btn { height:46px; padding:0 9px; border-radius:14px; flex-shrink:0; font-size:12px; white-space:nowrap; }
+  #promptInput { min-width:0; }
+  #sendBtn { padding:0 14px; }
+  .attach-chips { display:none; flex-wrap:wrap; gap:6px; margin-bottom:8px; max-height:116px; overflow-y:auto; }
+  .attach-chips.show { display:flex; }
+  .attach-chip { display:inline-flex; align-items:center; gap:6px; max-width:100%; padding:4px 6px 4px 4px; border-radius:12px; background:var(--surface-2); border:1px solid var(--border); font-size:12px; }
+  .attach-thumb { width:34px; height:34px; border-radius:8px; object-fit:cover; flex-shrink:0; background:var(--surface); border:1px solid var(--border); }
+  .attach-ico { width:34px; height:34px; border-radius:8px; display:grid; place-items:center; font-size:17px; background:var(--surface); flex-shrink:0; border:1px solid var(--border); }
+  .attach-meta { min-width:0; display:flex; flex-direction:column; line-height:1.25; }
+  .attach-name { font-weight:600; max-width:132px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .attach-size { font-size:10.5px; color:var(--muted); }
+  .attach-remove { border:none; background:transparent; color:var(--muted); font-size:18px; line-height:1; padding:0 4px; cursor:pointer; flex-shrink:0; }
+  .attach-remove:active { color:var(--err); }
+  .attachment-info { font-size:12px; color:var(--muted); margin:-8px 0 14px; word-break:break-all; line-height:1.45; }
+  .agent-note { font-size:11.5px; color:var(--muted); margin-top:8px; padding-top:6px; border-top:1px dashed var(--border); line-height:1.4; }
 </style>
 </head>
 <body>
@@ -239,7 +259,7 @@
       <div class="logo">AI</div>
       <div>
         <h1>AI 지휘자 · 무료 3AI</h1>
-        <p>제미나이 + Groq + OpenRouter 동시 토론 → 최종 종합</p>
+        <p>제미나이 + Groq + OpenRouter 동시 토론 → 최종 종합 <span class="ver-badge">v1.1.0</span></p>
       </div>
     </div>
     <div class="head-btns">
@@ -317,7 +337,7 @@
   <!-- Welcome -->
   <section class="card welcome" id="welcomeBox">
     <h2>질문 하나를 세 AI에 동시에 물어보세요</h2>
-    <p>제미나이 · Groq · OpenRouter가 각자 답을 내놓으면, 지휘자 AI가 공통점·차이점·주의할 점을 비교해서 <strong>최종 결론 하나</strong>로 깔끔하게 정리해 드립니다.</p>
+    <p>제미나이 · Groq · OpenRouter가 각자 답을 내놓으면, 지휘자 AI가 공통점·차이점·주의할 점을 비교해서 <strong>최종 결론 하나</strong>로 깔끔하게 정리해 드립니다. 아래 <strong>📎 사진·파일</strong> 버튼으로 사진·PDF·문서를 첨부해 물어볼 수도 있고, 최종 결론은 세 AI 답변 <strong>맨 아래</strong>에 표시됩니다.</p>
     <div class="samples">
       <button class="sample-btn" type="button" data-q="50대 중반에 정년 후 소방감리 일을 준비할 때 지금부터 꼭 챙겨야 할 것 3가지만 핵심으로 알려줘.">소방감리 준비 3가지</button>
       <button class="sample-btn" type="button" data-q="유튜브 발라드 채널 조회수를 초기에 올리는 현실적인 방법 5가지를 알려줘.">유튜브 조회수 팁</button>
@@ -328,8 +348,11 @@
   <!-- Run Result -->
   <section id="resultArea" style="display:none;">
     <div class="question-box" id="shownQuestion"></div>
+    <div class="attachment-info" id="shownAttachments" style="display:none;"></div>
 
-    <div class="card final-card">
+    <div class="agents-grid" id="agentsGrid"></div>
+
+    <div class="card final-card" id="finalCard" style="margin-top:14px;">
       <div class="card-title">
         <span>🎼 지휘자 최종 결론</span>
         <span class="final-badge" id="conductorBadge">대기 중</span>
@@ -340,8 +363,6 @@
         <button class="mini-btn" id="copyAllBtn" type="button">전체 결과 복사</button>
       </div>
     </div>
-
-    <div class="agents-grid" id="agentsGrid"></div>
   </section>
 
   <!-- History -->
@@ -355,9 +376,14 @@
 </main>
 
 <div class="composer">
-  <div class="composer-inner">
-    <textarea id="promptInput" rows="1" placeholder="무엇이든 물어보세요"></textarea>
-    <button class="btn btn-primary" id="sendBtn" type="button">지휘 실행</button>
+  <div class="composer-stack">
+    <div class="attach-chips" id="attachChips"></div>
+    <div class="composer-inner">
+      <input class="file-input-hidden" id="fileInput" type="file" multiple accept="image/*,application/pdf,.pdf,.txt,.md,.csv,.json,.log,.xml,.html,.css,.js,.ts,.py,.java,.bas,.vba,.sql,.ini,.yml,.yaml">
+      <button class="btn btn-ghost attach-btn" id="attachBtn" type="button">📎 사진·파일</button>
+      <textarea id="promptInput" rows="1" placeholder="무엇이든 물어보세요"></textarea>
+      <button class="btn btn-primary" id="sendBtn" type="button">지휘 실행</button>
+    </div>
   </div>
 </div>
 
@@ -367,6 +393,7 @@
 (() => {
   const STORE_KEYS = "ai_conductor_free3_settings_v1";
   const STORE_HIST = "ai_conductor_free3_history_v1";
+  const APP_VERSION = "1.1.0";
 
   const DEFAULTS = {
     geminiKey: "",
@@ -384,11 +411,27 @@
     openrouter: { label: "OpenRouter", color: "#7c3aed" }
   };
 
+  const TEXT_EXTENSIONS = [
+    "txt", "md", "markdown", "csv", "tsv", "json", "jsonl", "log", "xml", "html", "htm",
+    "css", "js", "mjs", "cjs", "ts", "tsx", "jsx", "py", "java", "bas", "vba", "sql",
+    "ini", "cfg", "conf", "yml", "yaml", "toml", "properties", "gradle", "kt", "c", "h",
+    "cpp", "cs", "sh", "bat", "ps1", "php", "rb", "go", "rs", "swift", "vue", "svelte", "env"
+  ];
+  const MAX_ATTACHMENTS = 8;
+  const MAX_IMAGE_EDGE = 1600;
+  const IMAGE_JPEG_QUALITY = 0.85;
+  const MAX_PDF_BYTES = 10 * 1024 * 1024;
+  const MAX_TEXT_BYTES = 5 * 1024 * 1024;
+  const MAX_TEXT_CHARS = 30000;
+  const DEFAULT_ATTACH_PROMPT = "첨부한 파일/사진을 분석해서 핵심 내용을 설명해 주세요.";
+
   const $ = (id) => document.getElementById(id);
 
   let settings = loadSettings();
   let lastRun = null;
   let running = false;
+  let attachments = [];
+  let attachSeq = 0;
 
   function loadSettings() {
     try {
@@ -417,7 +460,7 @@
     t.textContent = msg;
     t.classList.add("show");
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => t.classList.remove("show"), 2200);
+    toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
   }
 
   function syncSettingsUI() {
@@ -471,7 +514,8 @@
       const row = document.createElement("div");
       row.className = "history-item";
       row.innerHTML = `<div class="history-q"></div><div class="history-t"></div>`;
-      row.querySelector(".history-q").textContent = item.question;
+      const attCount = Array.isArray(item.attachments) ? item.attachments.length : 0;
+      row.querySelector(".history-q").textContent = (attCount ? `📎${attCount} ` : "") + item.question;
       row.querySelector(".history-t").textContent = item.time;
       row.onclick = () => {
         showSavedRun(item);
@@ -486,6 +530,14 @@
     $("welcomeBox").style.display = "none";
     $("resultArea").style.display = "block";
     $("shownQuestion").textContent = run.question;
+    const sa = $("shownAttachments");
+    if (Array.isArray(run.attachments) && run.attachments.length) {
+      sa.style.display = "block";
+      sa.textContent = "📎 " + run.attachments.map((a) => `${a.name} (${kindLabel(a.kind)})`).join(" · ");
+    } else {
+      sa.style.display = "none";
+      sa.textContent = "";
+    }
     $("conductorBadge").textContent = run.conductorLabel || "완료";
     const fa = $("finalAnswer");
     fa.className = "answer-body" + (run.finalError ? " err" : "");
@@ -495,11 +547,11 @@
     Object.keys(AGENT_META).forEach((id) => {
       const r = run.agents && run.agents[id];
       if (!r) return;
-      grid.appendChild(makeAgentCard(id, r.model, r.ok ? "done" : "err", r.ok ? "완료" : "오류", r.text));
+      grid.appendChild(makeAgentCard(id, r.model, r.ok ? "done" : "err", r.ok ? "완료" : "오류", r.text, r.note || ""));
     });
   }
 
-  function makeAgentCard(id, model, state, pillText, bodyText) {
+  function makeAgentCard(id, model, state, pillText, bodyText, note) {
     const card = document.createElement("div");
     card.className = "agent-card";
     card.id = "agent-" + id;
@@ -512,21 +564,303 @@
         <span class="state-pill ${state}"></span>
       </div>
       <div class="agent-body ${state === "err" ? "err" : ""}"></div>
+      <div class="agent-note" style="display:none;"></div>
     `;
     card.querySelector(".agent-model").textContent = model;
     card.querySelector(".state-pill").textContent = pillText;
     card.querySelector(".agent-body").textContent = bodyText;
+    if (note) {
+      const noteEl = card.querySelector(".agent-note");
+      noteEl.style.display = "block";
+      noteEl.textContent = "ℹ️ " + note;
+    }
     return card;
   }
 
-  async function callGemini(prompt, key, model) {
+  function updateAgentCard(id, state, pillText, bodyText, note) {
+    const card = $("agent-" + id);
+    if (!card) return;
+    const pill = card.querySelector(".state-pill");
+    pill.className = "state-pill " + state;
+    pill.textContent = pillText;
+    const body = card.querySelector(".agent-body");
+    body.className = "agent-body" + (state === "err" ? " err" : "");
+    body.textContent = bodyText;
+    const noteEl = card.querySelector(".agent-note");
+    if (note) {
+      noteEl.style.display = "block";
+      noteEl.textContent = "ℹ️ " + note;
+    } else {
+      noteEl.style.display = "none";
+      noteEl.textContent = "";
+    }
+  }
+
+  /* ───────────── 첨부파일(사진·PDF·문서) ───────────── */
+
+  function kindLabel(kind) {
+    if (kind === "image") return "사진";
+    if (kind === "pdf") return "PDF";
+    if (kind === "text") return "문서";
+    return "파일";
+  }
+
+  function formatBytes(n) {
+    if (!Number.isFinite(n)) return "";
+    if (n < 1024) return n + " B";
+    if (n < 1024 * 1024) return (n / 1024).toFixed(1) + " KB";
+    return (n / 1024 / 1024).toFixed(1) + " MB";
+  }
+
+  function fileExt(name) {
+    const i = (name || "").lastIndexOf(".");
+    return i >= 0 ? name.slice(i + 1).toLowerCase() : "";
+  }
+
+  function classifyFile(file) {
+    const type = (file.type || "").toLowerCase();
+    const ext = fileExt(file.name);
+    if (type.startsWith("image/") || ["jpg", "jpeg", "png", "webp", "gif", "bmp", "heic", "heif"].includes(ext)) return "image";
+    if (type === "application/pdf" || ext === "pdf") return "pdf";
+    if (
+      type.startsWith("text/") ||
+      ["application/json", "application/xml", "application/javascript", "application/x-sh"].includes(type) ||
+      TEXT_EXTENSIONS.includes(ext)
+    ) return "text";
+    if (!type && file.size <= 2 * 1024 * 1024) return "text";
+    return "other";
+  }
+
+  function readFileAsDataURL(file) {
+    return new Promise((resolve, reject) => {
+      const r = new FileReader();
+      r.onload = () => resolve(String(r.result || ""));
+      r.onerror = () => reject(new Error("파일을 읽지 못했습니다."));
+      r.readAsDataURL(file);
+    });
+  }
+
+  function readFileAsText(file) {
+    return new Promise((resolve, reject) => {
+      const r = new FileReader();
+      r.onload = () => resolve(String(r.result || ""));
+      r.onerror = () => reject(new Error("파일을 읽지 못했습니다."));
+      r.readAsText(file, "utf-8");
+    });
+  }
+
+  function loadImage(src) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = () => reject(new Error("이미지를 해석하지 못했습니다."));
+      img.src = src;
+    });
+  }
+
+  async function prepareImage(file) {
+    const original = await readFileAsDataURL(file);
+    const img = await loadImage(original);
+    const w = img.naturalWidth || img.width || 0;
+    const h = img.naturalHeight || img.height || 0;
+    const maxEdge = Math.max(w, h);
+    const isGif = file.type === "image/gif" || fileExt(file.name) === "gif";
+    const origMime = file.type || "image/jpeg";
+
+    // 작은 이미지는 원본 그대로, GIF는 애니메이션 보존을 위해 원본 유지
+    if (isGif || (maxEdge <= MAX_IMAGE_EDGE && file.size <= 500 * 1024)) {
+      return { mime: origMime, dataUrl: original, resized: false };
+    }
+    if (!w || !h) {
+      return { mime: origMime, dataUrl: original, resized: false };
+    }
+    const scale = maxEdge > MAX_IMAGE_EDGE ? MAX_IMAGE_EDGE / maxEdge : 1;
+    const cw = Math.max(1, Math.round(w * scale));
+    const ch = Math.max(1, Math.round(h * scale));
+    const canvas = document.createElement("canvas");
+    canvas.width = cw;
+    canvas.height = ch;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, cw, ch);
+    ctx.drawImage(img, 0, 0, cw, ch);
+    const out = canvas.toDataURL("image/jpeg", IMAGE_JPEG_QUALITY);
+    return { mime: "image/jpeg", dataUrl: out, resized: true };
+  }
+
+  async function prepareAttachment(file) {
+    const kind = classifyFile(file);
+    const name = file.name || ("첨부_" + (attachSeq + 1));
+    if (kind === "image") {
+      const p = await prepareImage(file);
+      return { id: ++attachSeq, kind: "image", name, size: file.size, mime: p.mime, dataUrl: p.dataUrl, resized: p.resized };
+    }
+    if (kind === "pdf") {
+      if (file.size > MAX_PDF_BYTES) throw new Error(`PDF는 10MB까지 첨부할 수 있습니다. (${name})`);
+      const dataUrl = await readFileAsDataURL(file);
+      return { id: ++attachSeq, kind: "pdf", name, size: file.size, mime: "application/pdf", dataUrl };
+    }
+    if (kind === "text") {
+      if (file.size > MAX_TEXT_BYTES) throw new Error(`문서 파일이 너무 큽니다(5MB 초과). (${name})`);
+      let text = await readFileAsText(file);
+      let truncated = false;
+      if (text.length > MAX_TEXT_CHARS) {
+        text = text.slice(0, MAX_TEXT_CHARS);
+        truncated = true;
+      }
+      return { id: ++attachSeq, kind: "text", name, size: file.size, mime: file.type || "text/plain", text, truncated };
+    }
+    throw new Error(`지원하지 않는 파일 형식입니다: ${name}`);
+  }
+
+  async function handleFiles(fileList) {
+    const files = Array.from(fileList || []);
+    if (!files.length) return;
+    for (const file of files) {
+      if (attachments.length >= MAX_ATTACHMENTS) {
+        showToast(`한 번에 최대 ${MAX_ATTACHMENTS}개까지 첨부할 수 있어요.`);
+        break;
+      }
+      try {
+        showToast(`${file.name || "파일"} 준비 중…`);
+        const att = await prepareAttachment(file);
+        attachments.push(att);
+        renderAttachments();
+        showToast(`${att.name} 첨부 완료`);
+      } catch (e) {
+        showToast(e?.message || String(e));
+      }
+    }
+  }
+
+  function renderAttachments() {
+    const box = $("attachChips");
+    box.innerHTML = "";
+    if (!attachments.length) {
+      box.classList.remove("show");
+      return;
+    }
+    box.classList.add("show");
+    attachments.forEach((att) => {
+      const chip = document.createElement("div");
+      chip.className = "attach-chip";
+      if (att.kind === "image") {
+        const img = document.createElement("img");
+        img.className = "attach-thumb";
+        img.src = att.dataUrl;
+        img.alt = att.name;
+        chip.appendChild(img);
+      } else {
+        const ico = document.createElement("div");
+        ico.className = "attach-ico";
+        ico.textContent = att.kind === "pdf" ? "📄" : "📝";
+        chip.appendChild(ico);
+      }
+      const meta = document.createElement("div");
+      meta.className = "attach-meta";
+      const nm = document.createElement("div");
+      nm.className = "attach-name";
+      nm.textContent = att.name;
+      const sz = document.createElement("div");
+      sz.className = "attach-size";
+      if (att.kind === "image") {
+        sz.textContent = `사진 ${formatBytes(att.size)}${att.resized ? " · 자동 압축" : ""}`;
+      } else if (att.kind === "pdf") {
+        sz.textContent = `PDF ${formatBytes(att.size)}`;
+      } else {
+        sz.textContent = `문서 ${formatBytes(att.size)}${att.truncated ? " · 앞부분만" : ""}`;
+      }
+      meta.appendChild(nm);
+      meta.appendChild(sz);
+      chip.appendChild(meta);
+
+      const rm = document.createElement("button");
+      rm.type = "button";
+      rm.className = "attach-remove";
+      rm.setAttribute("aria-label", att.name + " 제거");
+      rm.textContent = "×";
+      rm.onclick = () => {
+        attachments = attachments.filter((a) => a.id !== att.id);
+        renderAttachments();
+      };
+      chip.appendChild(rm);
+      box.appendChild(chip);
+    });
+  }
+
+  function takeAttachments() {
+    const copy = attachments.slice();
+    attachments = [];
+    renderAttachments();
+    return copy;
+  }
+
+  function buildTextBlocks(submitted) {
+    const texts = submitted.filter((a) => a.kind === "text");
+    return texts.map((a) => {
+      const tail = a.truncated ? `\n...(파일이 길어 앞 ${MAX_TEXT_CHARS.toLocaleString()}자까지만 포함했습니다.)` : "";
+      return `[첨부파일: ${a.name}]\n${a.text}${tail}`;
+    }).join("\n\n");
+  }
+
+  function buildQuestionWithAttachments(question, submitted) {
+    const blocks = buildTextBlocks(submitted);
+    return blocks ? `${question}\n\n${blocks}` : question;
+  }
+
+  function attachmentSummary(submitted) {
+    return submitted.map((a) => `${a.name} (${kindLabel(a.kind)})`).join(", ");
+  }
+
+  function pdfPromptNote(submitted) {
+    const pdfs = submitted.filter((a) => a.kind === "pdf");
+    if (!pdfs.length) return "";
+    const names = pdfs.map((a) => a.name).join(", ");
+    if (settings.geminiKey && settings.geminiKey.trim()) {
+      return `\n\n[참고] 첨부된 PDF(${names})는 Gemini가 직접 읽어 분석합니다. 이 모델에는 PDF 원문이 전달되지 않았고, PDF 내용은 지휘자 최종 종합에 반영됩니다.`;
+    }
+    return `\n\n[참고] 첨부된 PDF(${names})는 Gemini 전용 입력이라 이번 요청에서는 읽히지 않았습니다.`;
+  }
+
+  function textOnlyNote(id, submitted) {
+    const notes = [];
+    const images = submitted.filter((a) => a.kind === "image");
+    const pdfs = submitted.filter((a) => a.kind === "pdf");
+    if (id === "groq" && images.length) notes.push("사진은 글 전용 모델이라 제외됨");
+    if (pdfs.length) {
+      const hasGemini = !!(settings.geminiKey && settings.geminiKey.trim());
+      notes.push(hasGemini ? "PDF는 Gemini가 대신 분석" : "PDF는 Gemini 전용이라 제외됨");
+    }
+    return notes.join(" · ");
+  }
+
+  /* ───────────── AI 호출 ───────────── */
+
+  function inlineParts(submitted) {
+    const parts = [];
+    submitted.forEach((att) => {
+      if (att.kind !== "image" && att.kind !== "pdf") return;
+      const data = String(att.dataUrl || "").split(",")[1] || "";
+      if (!data) return;
+      parts.push({
+        inlineData: {
+          mimeType: att.kind === "pdf" ? "application/pdf" : att.mime,
+          data
+        }
+      });
+    });
+    return parts;
+  }
+
+  async function callGemini(prompt, key, model, submitted) {
     const m = (model || DEFAULTS.geminiModel).trim();
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent?key=${encodeURIComponent(key.trim())}`;
+    const parts = [{ text: prompt }, ...inlineParts(submitted)];
     const res = await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        contents: [{ role: "user", parts: [{ text: prompt }] }],
+        contents: [{ role: "user", parts }],
         generationConfig: { temperature: 0.5 }
       })
     });
@@ -534,11 +868,12 @@
     if (!res.ok) throw new Error(data?.error?.message || `HTTP ${res.status}`);
     const text = (data?.candidates?.[0]?.content?.parts || []).map(p => p.text || "").join("").trim();
     if (!text) throw new Error("빈 응답이 돌아왔습니다.");
-    return text;
+    return { text, note: "" };
   }
 
-  async function callGroq(prompt, key, model) {
+  async function callGroq(prompt, key, model, submitted) {
     const m = (model || DEFAULTS.groqModel).trim();
+    const fullPrompt = prompt + pdfPromptNote(submitted);
     const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
       method: "POST",
       headers: {
@@ -547,7 +882,7 @@
       },
       body: JSON.stringify({
         model: m,
-        messages: [{ role: "user", content: prompt }],
+        messages: [{ role: "user", content: fullPrompt }],
         temperature: 0.5
       })
     });
@@ -555,35 +890,68 @@
     if (!res.ok) throw new Error(data?.error?.message || `HTTP ${res.status}`);
     const text = data?.choices?.[0]?.message?.content?.trim();
     if (!text) throw new Error("빈 응답이 돌아왔습니다.");
-    return text;
+    return { text, note: textOnlyNote("groq", submitted) };
   }
 
-  async function callOpenRouter(prompt, key, model) {
+  async function callOpenRouter(prompt, key, model, submitted) {
     const m = (model || DEFAULTS.openrouterModel).trim();
-    const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": `Bearer ${key.trim()}`,
-        "X-Title": "AI Conductor Free3"
-      },
-      body: JSON.stringify({
-        model: m,
-        messages: [{ role: "user", content: prompt }],
-        temperature: 0.5
-      })
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(data?.error?.message || `HTTP ${res.status}`);
-    const text = data?.choices?.[0]?.message?.content?.trim();
-    if (!text) throw new Error("빈 응답이 돌아왔습니다.");
-    return text;
+    const fullPrompt = prompt + pdfPromptNote(submitted);
+    const images = submitted.filter((a) => a.kind === "image");
+
+    const doCall = async (useImages) => {
+      let content = fullPrompt;
+      if (useImages && images.length) {
+        content = [
+          { type: "text", text: fullPrompt },
+          ...images.map((a) => ({ type: "image_url", image_url: { url: a.dataUrl } }))
+        ];
+      }
+      const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${key.trim()}`,
+          "X-Title": "AI Conductor Free3"
+        },
+        body: JSON.stringify({
+          model: m,
+          messages: [{ role: "user", content }],
+          temperature: 0.5
+        })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data?.error?.message || `HTTP ${res.status}`);
+      const text = data?.choices?.[0]?.message?.content?.trim();
+      if (!text) throw new Error("빈 응답이 돌아왔습니다.");
+      return text;
+    };
+
+    if (images.length) {
+      try {
+        const text = await doCall(true);
+        return { text, note: textOnlyNote("openrouter", submitted) };
+      } catch (e) {
+        // 이미지 입력을 지원하지 않는 모델이면 글 전용으로 다시 시도
+        try {
+          const text = await doCall(false);
+          const notes = ["첨부한 사진은 이 모델이 이미지를 지원하지 않아 제외하고 답변했어요"];
+          const pdfNote = textOnlyNote("openrouter", submitted);
+          if (pdfNote) notes.push(pdfNote);
+          return { text, note: notes.join(" · ") };
+        } catch (e2) {
+          throw e2;
+        }
+      }
+    }
+    const text = await doCall(false);
+    return { text, note: textOnlyNote("openrouter", submitted) };
   }
 
-  async function callAgent(id, prompt) {
-    if (id === "gemini") return callGemini(prompt, settings.geminiKey, settings.geminiModel);
-    if (id === "groq") return callGroq(prompt, settings.groqKey, settings.groqModel);
-    if (id === "openrouter") return callOpenRouter(prompt, settings.openrouterKey, settings.openrouterModel);
+  async function callAgent(id, prompt, submitted) {
+    const list = Array.isArray(submitted) ? submitted : [];
+    if (id === "gemini") return callGemini(prompt, settings.geminiKey, settings.geminiModel, list);
+    if (id === "groq") return callGroq(prompt, settings.groqKey, settings.groqModel, list);
+    if (id === "openrouter") return callOpenRouter(prompt, settings.openrouterKey, settings.openrouterModel, list);
     throw new Error("알 수 없는 AI입니다.");
   }
 
@@ -597,7 +965,7 @@
     return okIds[0];
   }
 
-  async function runOrchestration(question) {
+  async function runOrchestration(question, submittedAttachments) {
     const ids = activeAgents();
     if (!ids.length) {
       toggleSettings(true);
@@ -607,9 +975,23 @@
     if (running) return;
     running = true;
     $("sendBtn").disabled = true;
+
+    const submitted = Array.isArray(submittedAttachments) ? submittedAttachments : [];
+    const hasImages = submitted.some((a) => a.kind === "image");
+    const hasPdfs = submitted.some((a) => a.kind === "pdf");
+    const hasVisual = hasImages || hasPdfs;
+
     $("welcomeBox").style.display = "none";
     $("resultArea").style.display = "block";
     $("shownQuestion").textContent = question;
+    const sa = $("shownAttachments");
+    if (submitted.length) {
+      sa.style.display = "block";
+      sa.textContent = "📎 " + attachmentSummary(submitted);
+    } else {
+      sa.style.display = "none";
+      sa.textContent = "";
+    }
     $("conductorBadge").textContent = "답변 수집 중…";
     $("finalAnswer").className = "answer-body muted";
     $("finalAnswer").textContent = `${ids.length}개 AI가 동시에 답을 작성하고 있습니다…`;
@@ -617,30 +999,25 @@
     const grid = $("agentsGrid");
     grid.innerHTML = "";
     ids.forEach((id) => {
-      grid.appendChild(makeAgentCard(id, settings[id + "Model"] || DEFAULTS[id + "Model"], "running", "작성 중", "답변을 기다리는 중…"));
+      grid.appendChild(makeAgentCard(id, settings[id + "Model"] || DEFAULTS[id + "Model"], "running", "작성 중", "답변을 기다리는 중…", ""));
     });
 
-    const systemHint = "한국어로 핵심만 명확하고 정확하게 답변해 주세요. 불확실한 내용은 단정하지 말고 표시해 주세요.\n\n질문:\n" + question;
+    const questionWithAtt = buildQuestionWithAttachments(question, submitted);
+    const systemHint = "한국어로 핵심만 명확하고 정확하게 답변해 주세요. 불확실한 내용은 단정하지 말고 표시해 주세요.\n\n질문:\n" + questionWithAtt;
     const results = {};
 
     await Promise.all(ids.map(async (id) => {
       const model = (settings[id + "Model"] || DEFAULTS[id + "Model"]).trim();
       try {
-        const text = await callAgent(id, systemHint);
-        results[id] = { ok: true, model, text };
-        const card = $("agent-" + id);
-        card.querySelector(".state-pill").className = "state-pill done";
-        card.querySelector(".state-pill").textContent = "완료";
-        card.querySelector(".agent-body").className = "agent-body";
-        card.querySelector(".agent-body").textContent = text;
+        const out = await callAgent(id, systemHint, submitted);
+        const text = typeof out === "string" ? out : out.text;
+        const note = typeof out === "string" ? "" : (out.note || "");
+        results[id] = { ok: true, model, text, note };
+        updateAgentCard(id, "done", "완료", text, note);
       } catch (e) {
         const msg = e?.message || String(e);
-        results[id] = { ok: false, model, text: "오류: " + msg };
-        const card = $("agent-" + id);
-        card.querySelector(".state-pill").className = "state-pill err";
-        card.querySelector(".state-pill").textContent = "오류";
-        card.querySelector(".agent-body").className = "agent-body err";
-        card.querySelector(".agent-body").textContent = "오류: " + msg;
+        results[id] = { ok: false, model, text: "오류: " + msg, note: "" };
+        updateAgentCard(id, "err", "오류", "오류: " + msg, "");
       }
     }));
 
@@ -664,6 +1041,19 @@
       $("finalAnswer").className = "answer-body muted";
       $("finalAnswer").textContent = "모인 답변을 비교·검증해서 최종 결론을 정리하고 있습니다…";
 
+      const visionIds = okIds.filter((id) => id === "gemini");
+      let visionRule = "";
+      if (hasVisual) {
+        if (visionIds.length) {
+          visionRule = "4. 첨부된 사진·PDF는 이미지를 직접 볼 수 있는 Gemini가 읽어 답변했습니다. 사진·PDF 내용은 Gemini 답변을 우선 근거로 최종 결론에 반영하고, 사진·PDF를 보지 못한 다른 AI의 답변은 글 질문에 대한 의견으로 참고하세요.";
+        } else {
+          visionRule = "4. 첨부된 사진·PDF를 직접 읽은 AI가 없습니다. 사진·PDF 내용을 추측하지 말고, 받은 답변만으로 정리하되 사진·PDF 내용은 확인되지 않았다고 밝히세요.";
+        }
+      }
+
+      const textBlocks = buildTextBlocks(submitted);
+      const attachLine = submitted.length ? `[첨부파일] ${attachmentSummary(submitted)}` : "";
+
       const synthPrompt = [
         "당신은 여러 AI의 답변을 검증하고 통합하는 지휘자 AI입니다.",
         "아래 사용자 질문에 대한 여러 AI의 답변을 비교하여 한국어로 최고의 최종 답변 하나를 작성하세요.",
@@ -671,14 +1061,18 @@
         "1. 먼저 핵심 결론을 한눈에 보이게 제시하세요.",
         "2. AI들이 공통으로 동의한 핵심 내용과, 서로 다르거나 주의가 필요한 부분을 짧게 구분하세요.",
         "3. 근거 없는 추측이나 과장은 빼고, 실용적이고 간결하게 정리하세요.",
+        ...(visionRule ? [visionRule] : []),
         "",
         `[사용자 질문]\n${question}`,
         "",
-        ...okIds.map((id) => `[${AGENT_META[id].label} 답변]\n${results[id].text}\n`)
+        ...(attachLine ? [attachLine, ""] : []),
+        ...(textBlocks ? ["[첨부파일 원문]", textBlocks, ""] : []),
+        ...okIds.map((id) => `[${AGENT_META[id].label} 답변]${results[id].note ? ` (참고: ${results[id].note})` : ""}\n${results[id].text}\n`)
       ].join("\n");
 
       try {
-        finalText = await callAgent(cid, synthPrompt);
+        const out = await callAgent(cid, synthPrompt, submitted);
+        finalText = typeof out === "string" ? out : out.text;
       } catch (e) {
         finalError = true;
         finalText = "지휘자 종합 단계에서 오류가 났습니다: " + (e?.message || String(e)) + "\n\n아래 개별 AI 답변을 확인해 주세요.";
@@ -698,7 +1092,9 @@
       conductorLabel,
       finalText,
       finalError,
-      agents: results
+      agents: results,
+      attachments: submitted.map((a) => ({ name: a.name, size: a.size, kind: a.kind })),
+      version: APP_VERSION
     };
     lastRun = runRecord;
     const hist = loadHistory();
@@ -710,7 +1106,8 @@
     $("sendBtn").disabled = false;
   }
 
-  // Events
+  /* ───────────── 이벤트 ───────────── */
+
   $("settingsToggle").onclick = () => toggleSettings();
   $("closeSettings").onclick = () => toggleSettings(false);
 
@@ -799,23 +1196,45 @@
     }
   });
 
-  $("sendBtn").onclick = () => {
+  $("attachBtn").onclick = () => $("fileInput").click();
+  $("fileInput").addEventListener("change", (e) => {
+    const input = e.target;
+    const files = Array.from(input.files || []);
+    input.value = "";
+    handleFiles(files);
+  });
+
+  function submitQuestion() {
+    if (running) return;
     const q = ta.value.trim();
-    if (!q) return;
+    if (!q && !attachments.length) return;
+    const submitted = takeAttachments();
+    const finalQ = q || DEFAULT_ATTACH_PROMPT;
     ta.value = "";
     ta.style.height = "auto";
-    runOrchestration(q);
-  };
+    if (submitted.some((a) => a.kind === "pdf") && !(settings.geminiKey && settings.geminiKey.trim())) {
+      showToast("PDF는 Gemini 키가 있을 때만 읽을 수 있어요.");
+    }
+    runOrchestration(finalQ, submitted);
+  }
+
+  $("sendBtn").onclick = submitQuestion;
 
   document.querySelectorAll(".sample-btn").forEach((btn) => {
     btn.onclick = () => {
-      ta.value = btn.getAttribute("data-q") || "";
-      runOrchestration(ta.value.trim());
+      if (running) return;
+      const q = (btn.getAttribute("data-q") || "").trim();
+      if (!q) return;
+      const submitted = takeAttachments();
+      ta.value = "";
+      ta.style.height = "auto";
+      runOrchestration(q, submitted);
     };
   });
 
   syncSettingsUI();
   renderHistory();
+  renderAttachments();
   if (!activeAgents().length) toggleSettings(true);
 })();
 </script>
