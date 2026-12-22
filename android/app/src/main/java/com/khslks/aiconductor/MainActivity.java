@@ -9,9 +9,12 @@ import android.content.Context;
 import android.content.Intent;
 import android.graphics.Color;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Message;
+import android.view.View;
 import android.view.Window;
+import android.view.WindowInsetsController;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
@@ -44,21 +47,23 @@ public class MainActivity extends Activity {
         super.onCreate(savedInstanceState);
 
         Window window = getWindow();
-        window.setStatusBarColor(Color.parseColor("#0f172a"));
-        window.setNavigationBarColor(Color.parseColor("#0b1120"));
+        window.setStatusBarColor(Color.parseColor("#ffffff"));
+        window.setNavigationBarColor(Color.parseColor("#ffffff"));
 
         FrameLayout root = new FrameLayout(this);
-        root.setBackgroundColor(Color.parseColor("#0b1120"));
+        root.setBackgroundColor(Color.parseColor("#ffffff"));
         root.setFitsSystemWindows(true);
 
         webView = new WebView(this);
-        webView.setBackgroundColor(Color.parseColor("#0b1120"));
+        webView.setBackgroundColor(Color.parseColor("#ffffff"));
         webView.setLayoutParams(new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT,
                 FrameLayout.LayoutParams.MATCH_PARENT));
 
         WebSettings s = webView.getSettings();
         s.setJavaScriptEnabled(true);
+        // v1.2.0: 기기 다크 모드에서도 흰 배경 유지 (WebView 자동 다크 변환 끔)
+        disableWebViewDarkMode(s);
         s.setDomStorageEnabled(true);              // localStorage (API 키·기록) 영구 저장
         s.setDatabaseEnabled(true);
         s.setAllowFileAccess(true);
@@ -164,8 +169,39 @@ public class MainActivity extends Activity {
 
         root.addView(webView);
         setContentView(root);
+        applyLightSystemBars(window);
 
         webView.loadUrl(START_URL);
+    }
+
+    /** 흰 상태바·내비게이션 바 위에서 시계·배터리·뒤로가기 아이콘이 보이도록 어두운 아이콘 모드 적용 */
+    @SuppressWarnings("deprecation")
+    private void applyLightSystemBars(Window window) {
+        if (Build.VERSION.SDK_INT >= 30) {
+            WindowInsetsController controller = window.getInsetsController();
+            if (controller != null) {
+                int mask = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                        | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+                controller.setSystemBarsAppearance(mask, mask);
+            }
+        } else {
+            View decor = window.getDecorView();
+            int flags = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+            if (Build.VERSION.SDK_INT >= 26) {
+                flags |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+            }
+            decor.setSystemUiVisibility(flags);
+        }
+    }
+
+    /** 기기 다크 모드에서 WebView 가 페이지를 자동으로 어둡게 바꾸지 않도록 끔 (API 33+ / 29~32) */
+    @SuppressWarnings("deprecation")
+    private void disableWebViewDarkMode(WebSettings s) {
+        if (Build.VERSION.SDK_INT >= 33) {
+            s.setAlgorithmicDarkeningAllowed(false);
+        } else if (Build.VERSION.SDK_INT >= 29) {
+            s.setForceDark(WebSettings.FORCE_DARK_OFF);
+        }
     }
 
     private boolean handleUrl(Uri uri) {
