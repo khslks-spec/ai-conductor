@@ -4,7 +4,7 @@
 지휘자 AI가 공통점·차이점을 비교해 **최종 결론 하나**로 정리해 주는 무료 AI 비교 앱입니다.
 
 - 🌐 **홈 화면 앱(PWA)**: https://khslks-spec.github.io/ai-conductor/
-- 📱 **Android APK (Release v1.2.0)**: https://github.com/khslks-spec/ai-conductor/releases/download/v1.2.0/ai-conductor-v1.2.0.apk
+- 📱 **Android APK (Release v1.3.0)**: https://github.com/khslks-spec/ai-conductor/releases/download/v1.3.0/ai-conductor-v1.3.0.apk
 
 ## 사용법
 
@@ -16,9 +16,16 @@
    - OpenRouter: https://openrouter.ai/keys
 3. 질문을 입력하고 **지휘 실행**을 누릅니다.
    - 입력창 왼쪽 **+** 버튼으로 사진·PDF·문서(txt·md·csv·json·코드 등)를 첨부해 물어볼 수도 있습니다.
-   - 세 AI 답변 카드가 먼저 나오고, **🎼 지휘자 최종 결론**은 그 아래(맨 끝)에 표시됩니다.
+   - 메인 화면에는 질문과 **🎼 지휘자 최종 결론** 카드 하나만 표시됩니다. 진행 상황(`세 AI 응답 대기 중… (Gemini · Groq · OpenRouter)` → `지휘자가 최종 결론 정리 중…`)도 이 카드 안에 바로 보입니다.
+   - 세 AI의 개별 답변은 헤더의 **3AI** 버튼(⚙️ API 설정 옆)을 누르면 아래에서 올라오는 흰색 창에서 카드 3장으로 볼 수 있고, **전체 결과 복사** 버튼도 그 안에 있습니다. 새 답변이 준비되면 3AI 버튼에 작은 파란 점이 뜹니다.
 
 ## 업데이트 내역
+
+### v1.3.0 (2026-12-22)
+- 🧹 **첫 화면 예시 질문 카드 삭제**: 첫 화면 위쪽의 `소방감리 준비 3가지 · 유튜브 조회수 팁 · 허리 편한 이동 팁` 예시 질문 버튼 3개를 완전히 지웠습니다. 앱을 열면 헤더와 입력창(+ 버튼)만 있는 깔끔한 흰 화면입니다.
+- 🎼 **메인 화면에는 지휘자 최종 결론만**: 질문 아래에는 **🎼 지휘자 최종 결론** 카드 하나만 보입니다. 실행 중에는 카드 안에 `세 AI 응답 대기 중… (Gemini · Groq · OpenRouter)` → `지휘자가 최종 결론 정리 중…` 진행 문구가 표시되고, 메인 화면의 복사 버튼은 `최종 결론 복사` 하나로 정리했습니다.
+- 🤖 **세 AI 개별 답변은 헤더의 3AI 버튼으로**: ⚙️ API 설정 옆의 작은 **3AI** 버튼을 누르면 아래에서 흰색 창이 올라와 Gemini · Groq · OpenRouter 개별 답변 카드(상태·모델명·오류/참고 안내 포함)를 보여 줍니다. `닫기`·`전체 결과 복사` 버튼이 있으며, 아직 질문한 적이 없으면 `아직 질문 결과가 없어요.`라고 나옵니다. 예전 기록을 눌러 열어도 메인 결론과 개별 답변이 함께 복원됩니다.
+- v1.2.0의 흰 배경(#ffffff)·검정 글씨(#111111), 설정 안 연결 상태 칩 3개, 동그란 **+** 첨부 버튼, 사진·PDF·문서 첨부, 같은 서명 키·`applicationId`(`com.khslks.aiconductor`)·`localStorage` 키를 그대로 유지합니다. `versionCode 4` / `versionName 1.3.0`.
 
 ### v1.2.0 (2026-12-22)
 - 🔌 **연결 상태 3개를 설정 안으로**: 메인 화면 상단의 `Gemini / Groq / OpenRouter 연결됨` 칩 3개를 **⚙️ API 설정** 패널 맨 위로 옮겨 메인 화면을 깔끔하게 정리했습니다. 설정을 열면 예전처럼 초록/노랑/회색 점으로 연결 상태를 볼 수 있습니다.
@@ -62,7 +69,7 @@
   `https://khslks-spec.github.io/ai-conductor/` 에 배포됩니다.
   (루트의 `index.html`·`manifest.webmanifest`·`sw.js`·아이콘을 그대로 사용)
 - **Android APK**: `android/` 프로젝트를 `gradle assembleDebug`로 빌드합니다.
-  `compileSdk 34` / `targetSdk 34` / `minSdk 24`, `versionCode 3` / `versionName 1.2.0`, `INTERNET` 권한, `usesCleartextTraffic="false"`.
+  `compileSdk 34` / `targetSdk 34` / `minSdk 24`, `versionCode 4` / `versionName 1.3.0`, `INTERNET` 권한, `usesCleartextTraffic="false"`.
   `MainActivity.java`: `file:///android_asset/index.html` 로드, JavaScript·DOM storage·file 액세스 허용,
   흰 상태바·내비게이션 바 + 어두운 시스템 아이콘, WebView 자동 다크 변환 끔,
   외부 링크는 시스템 브라우저로 열기, 뒤로가기(두 번 누르면 종료), 클립보드 복사 브리지,

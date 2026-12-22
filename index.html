@@ -53,16 +53,19 @@
     background: linear-gradient(135deg, #2563eb, #7c3aed);
     display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 16px; flex-shrink: 0;
   }
-  .brand h1 { margin: 0; font-size: 17px; line-height: 1.2; letter-spacing: -0.02em; }
+  .brand h1 { margin: 0; font-size: 17px; line-height: 1.2; letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .brand-title-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
-  .head-btns { display: flex; gap: 8px; flex-shrink: 0; }
+  .head-btns { display: flex; gap: 8px; flex-shrink: 0; align-items: center; }
   .icon-btn {
     border: 1px solid var(--border); background: var(--surface); color: var(--text);
     height: 40px; padding: 0 12px; border-radius: 12px; font-size: 13px; font-weight: 600;
-    cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
   }
   .icon-btn:active { transform: scale(0.97); }
   .icon-btn.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+  .agents-btn { position: relative; padding: 0 10px; font-size: 12.5px; letter-spacing: -0.01em; }
+  .agents-dot { display: none; position: absolute; top: -4px; right: -4px; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 2px var(--surface); }
+  .agents-btn.has-new .agents-dot { display: block; }
 
   main { flex: 1; padding-top: 16px; }
 
@@ -113,17 +116,6 @@
   .btn-ghost { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
   .btn:active { transform: scale(0.98); }
   .btn:disabled { opacity: 0.55; cursor: not-allowed; }
-
-  /* Empty welcome */
-  .welcome {
-    text-align: center; padding: 12px;
-  }
-  .samples { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
-  .sample-btn {
-    border: 1px solid var(--border); background: var(--surface); color: var(--text);
-    padding: 9px 13px; border-radius: 999px; font-size: 13px; font-weight: 600; cursor: pointer;
-  }
-  .sample-btn:active { transform: scale(0.97); }
 
   /* Results */
   .question-box {
@@ -231,6 +223,44 @@
   .attach-remove:active { color:var(--err); }
   .attachment-info { font-size:12px; color:var(--muted); margin:-8px 0 14px; word-break:break-all; line-height:1.45; }
   .agent-note { font-size:11.5px; color:var(--muted); margin-top:8px; padding-top:6px; border-top:1px dashed var(--border); line-height:1.4; }
+  /* v1.3.0: 세 AI 개별 답변 시트(아래에서 올라오는 흰색 창) */
+  .agents-backdrop { display: none; position: fixed; inset: 0; z-index: 30; background: rgba(17, 17, 17, 0.38); }
+  .agents-backdrop.open { display: block; }
+  #agentsPanel {
+    display: none; position: fixed; z-index: 31; left: 50%; bottom: 0; transform: translateX(-50%);
+    width: min(720px, 100%); max-height: 84dvh; overflow-y: auto; -webkit-overflow-scrolling: touch;
+    background: #ffffff; color: var(--text); border: 1px solid var(--border); border-bottom: none;
+    border-radius: 20px 20px 0 0; box-shadow: 0 -10px 34px rgba(17, 17, 17, 0.14); padding: 0;
+  }
+  #agentsPanel.open { display: block; }
+  .sheet-head {
+    position: sticky; top: 0; z-index: 2; background: #ffffff;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 14px 16px 10px; border-bottom: 1px solid var(--border); border-radius: 20px 20px 0 0;
+  }
+  .sheet-title { font-size: 16px; font-weight: 800; letter-spacing: -0.02em; }
+  .sheet-body { padding: 12px 16px calc(18px + env(safe-area-inset-bottom)); }
+  .sheet-q {
+    font-size: 12.5px; color: var(--muted); line-height: 1.45; margin: 0 0 12px; padding: 8px 10px;
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; word-break: break-word;
+  }
+  .sheet-empty { font-size: 13px; color: var(--muted); text-align: center; padding: 24px 8px; }
+  .sheet-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  body.sheet-open { overflow: hidden; }
+
+  /* v1.3.0: 스마트폰 세로(≤480px)에서도 헤더가 한 줄에 딱 맞도록 */
+  @media (max-width: 480px) {
+    .head-inner { padding: 10px 12px; gap: 6px; }
+    .brand { gap: 6px; }
+    .logo { width: 30px; height: 30px; border-radius: 9px; font-size: 12.5px; }
+    .brand-title-row { gap: 4px; }
+    .brand h1 { font-size: clamp(12px, 3.3vw, 14px); letter-spacing: -0.03em; }
+    .ver-badge { font-size: 9px; padding: 1px 4px; margin-left: 0; white-space: nowrap; }
+    .head-btns { gap: 5px; }
+    .icon-btn { height: 34px; padding: 0 8px; font-size: 11.5px; border-radius: 10px; gap: 3px; }
+    .agents-btn { padding: 0 8px; font-size: 11.5px; }
+  }
 </style>
 </head>
 <body>
@@ -241,10 +271,11 @@
       <div class="logo">AI</div>
       <div class="brand-title-row">
         <h1>AI 지휘자 · 무료 3AI</h1>
-        <span class="ver-badge">v1.2.0</span>
+        <span class="ver-badge">v1.3.0</span>
       </div>
     </div>
     <div class="head-btns">
+      <button class="icon-btn agents-btn" id="agentsToggle" type="button" aria-label="세 AI 개별 답변 보기" title="세 AI 개별 답변 보기">3AI<span class="agents-dot" aria-hidden="true"></span></button>
       <button class="icon-btn" id="settingsToggle" type="button">⚙️ API 설정</button>
     </div>
   </div>
@@ -316,23 +347,12 @@
     </div>
   </section>
 
-  <!-- Welcome -->
-  <section class="card welcome" id="welcomeBox">
-    <div class="samples">
-      <button class="sample-btn" type="button" data-q="50대 중반에 정년 후 소방감리 일을 준비할 때 지금부터 꼭 챙겨야 할 것 3가지만 핵심으로 알려줘.">소방감리 준비 3가지</button>
-      <button class="sample-btn" type="button" data-q="유튜브 발라드 채널 조회수를 초기에 올리는 현실적인 방법 5가지를 알려줘.">유튜브 조회수 팁</button>
-      <button class="sample-btn" type="button" data-q="장거리 비행이나 기차에서 허리가 덜 아프게 앉는 실전 팁과 준비물을 정리해줘.">허리 편한 이동 팁</button>
-    </div>
-  </section>
-
-  <!-- Run Result -->
+  <!-- Run Result (v1.3.0: 메인 화면에는 질문 + 지휘자 최종 결론만) -->
   <section id="resultArea" style="display:none;">
     <div class="question-box" id="shownQuestion"></div>
     <div class="attachment-info" id="shownAttachments" style="display:none;"></div>
 
-    <div class="agents-grid" id="agentsGrid"></div>
-
-    <div class="card final-card" id="finalCard" style="margin-top:14px;">
+    <div class="card final-card" id="finalCard">
       <div class="card-title">
         <span>🎼 지휘자 최종 결론</span>
         <span class="final-badge" id="conductorBadge">대기 중</span>
@@ -340,7 +360,6 @@
       <div class="answer-body muted" id="finalAnswer">세 AI의 답변이 모이면 이곳에 비교·검증된 최종 결론이 정리됩니다.</div>
       <div class="mini-actions">
         <button class="mini-btn" id="copyFinalBtn" type="button">최종 결론 복사</button>
-        <button class="mini-btn" id="copyAllBtn" type="button">전체 결과 복사</button>
       </div>
     </div>
   </section>
@@ -354,6 +373,23 @@
     <div id="historyList"></div>
   </section>
 </main>
+
+<!-- v1.3.0: 세 AI 개별 답변 시트 (헤더 3AI 버튼으로 열고 닫음) -->
+<div class="agents-backdrop" id="agentsBackdrop"></div>
+<section id="agentsPanel" role="dialog" aria-modal="true" aria-label="세 AI 개별 답변">
+  <div class="sheet-head">
+    <div class="sheet-title">🤖 세 AI 개별 답변</div>
+    <button class="mini-btn" id="closeAgents" type="button">닫기</button>
+  </div>
+  <div class="sheet-body">
+    <div class="sheet-q" id="agentsQuestion" style="display:none;"></div>
+    <div class="agents-grid" id="agentsGrid"></div>
+    <div class="sheet-empty" id="agentsEmpty">아직 질문 결과가 없어요.</div>
+    <div class="sheet-actions" id="agentsActions" style="display:none;">
+      <button class="mini-btn" id="copyAllBtn" type="button">전체 결과 복사</button>
+    </div>
+  </div>
+</section>
 
 <div class="composer">
   <div class="composer-stack">
@@ -373,7 +409,7 @@
 (() => {
   const STORE_KEYS = "ai_conductor_free3_settings_v1";
   const STORE_HIST = "ai_conductor_free3_history_v1";
-  const APP_VERSION = "1.2.0";
+  const APP_VERSION = "1.3.0";
 
   const DEFAULTS = {
     geminiKey: "",
@@ -386,9 +422,9 @@
   };
 
   const AGENT_META = {
-    gemini: { label: "Gemini", color: "#2563eb" },
-    groq: { label: "Groq (GPT-OSS)", color: "#d97706" },
-    openrouter: { label: "OpenRouter", color: "#7c3aed" }
+    gemini: { label: "Gemini", short: "Gemini", color: "#2563eb" },
+    groq: { label: "Groq (GPT-OSS)", short: "Groq", color: "#d97706" },
+    openrouter: { label: "OpenRouter", short: "OpenRouter", color: "#7c3aed" }
   };
 
   const TEXT_EXTENSIONS = [
@@ -483,6 +519,64 @@
     $("settingsToggle").classList.toggle("active", open);
   }
 
+  /* ───────────── v1.3.0: 세 AI 개별 답변 시트 ───────────── */
+
+  function setAgentsDot(show) {
+    $("agentsToggle").classList.toggle("has-new", !!show);
+  }
+
+  function toggleAgents(forceOpen) {
+    const p = $("agentsPanel");
+    const open = typeof forceOpen === "boolean" ? forceOpen : !p.classList.contains("open");
+    p.classList.toggle("open", open);
+    $("agentsBackdrop").classList.toggle("open", open);
+    $("agentsToggle").classList.toggle("active", open);
+    document.body.classList.toggle("sheet-open", open);
+    if (open) setAgentsDot(false);
+  }
+
+  function renderAgentsPanel(run) {
+    const grid = $("agentsGrid");
+    grid.innerHTML = "";
+    const hasAgents = !!(run && run.agents && Object.keys(AGENT_META).some((id) => run.agents[id]));
+    $("agentsEmpty").style.display = hasAgents ? "none" : "block";
+    const q = $("agentsQuestion");
+    if (run && run.question) {
+      q.style.display = "block";
+      q.textContent = "Q. " + run.question;
+    } else {
+      q.style.display = "none";
+      q.textContent = "";
+    }
+    $("agentsActions").style.display = hasAgents ? "flex" : "none";
+    if (!hasAgents) return;
+    Object.keys(AGENT_META).forEach((id) => {
+      const r = run.agents[id];
+      if (!r) return;
+      grid.appendChild(makeAgentCard(id, r.model, r.ok ? "done" : "err", r.ok ? "완료" : "오류", r.text, r.note || ""));
+    });
+  }
+
+  function renderRunningAgents(ids, question) {
+    const grid = $("agentsGrid");
+    grid.innerHTML = "";
+    ids.forEach((id) => {
+      grid.appendChild(makeAgentCard(id, settings[id + "Model"] || DEFAULTS[id + "Model"], "running", "작성 중", "답변을 기다리는 중…", ""));
+    });
+    $("agentsEmpty").style.display = "none";
+    const q = $("agentsQuestion");
+    q.style.display = "block";
+    q.textContent = "Q. " + question;
+    $("agentsActions").style.display = "none";
+  }
+
+  function waitingText(ids, doneCount) {
+    const names = ids.map((id) => AGENT_META[id].short).join(" · ");
+    const who = ids.length === 3 ? "세 AI" : `${ids.length}개 AI`;
+    const tail = doneCount > 0 && doneCount < ids.length ? ` — ${doneCount}/${ids.length} 완료` : "";
+    return `${who} 응답 대기 중… (${names})${tail}`;
+  }
+
   function renderHistory() {
     const list = loadHistory();
     const card = $("historyCard");
@@ -507,7 +601,6 @@
 
   function showSavedRun(run) {
     lastRun = run;
-    $("welcomeBox").style.display = "none";
     $("resultArea").style.display = "block";
     $("shownQuestion").textContent = run.question;
     const sa = $("shownAttachments");
@@ -522,13 +615,8 @@
     const fa = $("finalAnswer");
     fa.className = "answer-body" + (run.finalError ? " err" : "");
     fa.textContent = run.finalText || "";
-    const grid = $("agentsGrid");
-    grid.innerHTML = "";
-    Object.keys(AGENT_META).forEach((id) => {
-      const r = run.agents && run.agents[id];
-      if (!r) return;
-      grid.appendChild(makeAgentCard(id, r.model, r.ok ? "done" : "err", r.ok ? "완료" : "오류", r.text, r.note || ""));
-    });
+    renderAgentsPanel(run);
+    setAgentsDot(false);
   }
 
   function makeAgentCard(id, model, state, pillText, bodyText, note) {
@@ -961,7 +1049,8 @@
     const hasPdfs = submitted.some((a) => a.kind === "pdf");
     const hasVisual = hasImages || hasPdfs;
 
-    $("welcomeBox").style.display = "none";
+    lastRun = null;
+    setAgentsDot(false);
     $("resultArea").style.display = "block";
     $("shownQuestion").textContent = question;
     const sa = $("shownAttachments");
@@ -974,17 +1063,13 @@
     }
     $("conductorBadge").textContent = "답변 수집 중…";
     $("finalAnswer").className = "answer-body muted";
-    $("finalAnswer").textContent = `${ids.length}개 AI가 동시에 답을 작성하고 있습니다…`;
-
-    const grid = $("agentsGrid");
-    grid.innerHTML = "";
-    ids.forEach((id) => {
-      grid.appendChild(makeAgentCard(id, settings[id + "Model"] || DEFAULTS[id + "Model"], "running", "작성 중", "답변을 기다리는 중…", ""));
-    });
+    $("finalAnswer").textContent = waitingText(ids, 0);
+    renderRunningAgents(ids, question);
 
     const questionWithAtt = buildQuestionWithAttachments(question, submitted);
     const systemHint = "한국어로 핵심만 명확하고 정확하게 답변해 주세요. 불확실한 내용은 단정하지 말고 표시해 주세요.\n\n질문:\n" + questionWithAtt;
     const results = {};
+    let doneCount = 0;
 
     await Promise.all(ids.map(async (id) => {
       const model = (settings[id + "Model"] || DEFAULTS[id + "Model"]).trim();
@@ -998,6 +1083,10 @@
         const msg = e?.message || String(e);
         results[id] = { ok: false, model, text: "오류: " + msg, note: "" };
         updateAgentCard(id, "err", "오류", "오류: " + msg, "");
+      }
+      doneCount += 1;
+      if (doneCount < ids.length) {
+        $("finalAnswer").textContent = waitingText(ids, doneCount);
       }
     }));
 
@@ -1019,7 +1108,7 @@
       conductorLabel = `지휘자: ${AGENT_META[cid].label}`;
       $("conductorBadge").textContent = `${AGENT_META[cid].label} 종합 중…`;
       $("finalAnswer").className = "answer-body muted";
-      $("finalAnswer").textContent = "모인 답변을 비교·검증해서 최종 결론을 정리하고 있습니다…";
+      $("finalAnswer").textContent = "지휘자가 최종 결론 정리 중…";
 
       const visionIds = okIds.filter((id) => id === "gemini");
       let visionRule = "";
@@ -1055,7 +1144,7 @@
         finalText = typeof out === "string" ? out : out.text;
       } catch (e) {
         finalError = true;
-        finalText = "지휘자 종합 단계에서 오류가 났습니다: " + (e?.message || String(e)) + "\n\n아래 개별 AI 답변을 확인해 주세요.";
+        finalText = "지휘자 종합 단계에서 오류가 났습니다: " + (e?.message || String(e)) + "\n\n헤더의 3AI 버튼에서 개별 AI 답변을 확인해 주세요.";
       }
     }
 
@@ -1077,6 +1166,8 @@
       version: APP_VERSION
     };
     lastRun = runRecord;
+    renderAgentsPanel(runRecord);
+    if (!$("agentsPanel").classList.contains("open")) setAgentsDot(true);
     const hist = loadHistory();
     hist.unshift(runRecord);
     saveHistory(hist);
@@ -1090,6 +1181,12 @@
 
   $("settingsToggle").onclick = () => toggleSettings();
   $("closeSettings").onclick = () => toggleSettings(false);
+  $("agentsToggle").onclick = () => toggleAgents();
+  $("closeAgents").onclick = () => toggleAgents(false);
+  $("agentsBackdrop").onclick = () => toggleAgents(false);
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && $("agentsPanel").classList.contains("open")) toggleAgents(false);
+  });
 
   $("saveSettingsBtn").onclick = () => {
     settings = {
@@ -1200,21 +1297,10 @@
 
   $("sendBtn").onclick = submitQuestion;
 
-  document.querySelectorAll(".sample-btn").forEach((btn) => {
-    btn.onclick = () => {
-      if (running) return;
-      const q = (btn.getAttribute("data-q") || "").trim();
-      if (!q) return;
-      const submitted = takeAttachments();
-      ta.value = "";
-      ta.style.height = "auto";
-      runOrchestration(q, submitted);
-    };
-  });
-
   syncSettingsUI();
   renderHistory();
   renderAttachments();
+  renderAgentsPanel(null);
   if (!activeAgents().length) toggleSettings(true);
 })();
 </script>

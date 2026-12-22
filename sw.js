@@ -2,7 +2,7 @@
  * 정적 파일만 캐시하고, 외부 AI API 요청(fetch)은 그대로 통과시킵니다.
  * API 키는 브라우저 localStorage에만 있고 캐시에 저장되지 않습니다.
  */
-const CACHE_NAME = "ai-conductor-free3-v3";
+const CACHE_NAME = "ai-conductor-free3-v4";
 const APP_SHELL = [
   "./",
   "./index.html",
