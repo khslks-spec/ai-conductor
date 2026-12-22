@@ -4,7 +4,7 @@
 지휘자 AI가 공통점·차이점을 비교해 **최종 결론 하나**로 정리해 주는 무료 AI 비교 앱입니다.
 
 - 🌐 **홈 화면 앱(PWA)**: https://khslks-spec.github.io/ai-conductor/
-- 📱 **Android APK**: GitHub Releases의 `v1.0.0` → `ai-conductor-v1.0.0.apk`
+- 📱 **Android APK (Release v1.0.0)**: https://github.com/khslks-spec/ai-conductor/releases/download/v1.0.0/ai-conductor-v1.0.0.apk
 
 ## 사용법
 
@@ -28,12 +28,19 @@
 | `sw.js` | 정적 파일 오프라인 캐시 (외부 AI API 요청은 통과) |
 | `icon-192.png`, `icon-512.png` | 앱 아이콘 |
 | `android/` | Android WebView 앱 (Java, Gradle) |
-| `.github/workflows/pages.yml` | GitHub Pages 배포 |
-| `.github/workflows/build-apk.yml` | Android APK 빌드 → Artifact + Release `v1.0.0` |
+| `deploy/build-apk.yml`, `deploy/pages.yml` | GitHub Actions 워크플로 사본 (아래 참고) |
 
-## Android 앱
+## 배포·빌드 메모
 
-- `MainActivity.java`: `file:///android_asset/index.html` 로드, JavaScript·DOM storage·file 액세스 허용,
+- **PWA (GitHub Pages)**: 저장소 Settings → Pages → Build and deployment →
+  Source `Deploy from a branch`, Branch `main` / `(root)` → Save 하면
+  `https://khslks-spec.github.io/ai-conductor/` 에 배포됩니다.
+  (루트의 `index.html`·`manifest.webmanifest`·`sw.js`·아이콘을 그대로 사용)
+- **Android APK**: `android/` 프로젝트를 `gradle assembleDebug`로 빌드합니다.
+  `compileSdk 34` / `targetSdk 34` / `minSdk 24`, `INTERNET` 권한, `usesCleartextTraffic="false"`.
+  `MainActivity.java`: `file:///android_asset/index.html` 로드, JavaScript·DOM storage·file 액세스 허용,
   외부 링크는 시스템 브라우저로 열기, 뒤로가기(두 번 누르면 종료), 클립보드 복사 브리지.
-- `compileSdk 34` / `targetSdk 34` / `minSdk 24`, `INTERNET` 권한, `usesCleartextTraffic="false"`.
-- 빌드는 GitHub Actions가 `gradle assembleDebug`로 수행합니다(로컬 Android SDK 불필요).
+- `deploy/*.yml` 은 GitHub Actions 자동 빌드용 워크플로입니다. Pickle GitHub 연결 앱에
+  `workflows` 권한이 없어 `.github/workflows/`로 직접 푸시하지 못했습니다.
+  GitHub 웹에서 `.github/workflows/build-apk.yml`, `.github/workflows/pages.yml` 파일을
+  만들어 `deploy/` 사본 내용을 붙여 넣으면 자동 빌드·Pages 배포가 켜집니다.

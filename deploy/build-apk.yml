@@ -1,0 +1,78 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'android/**'
+      - '.github/workflows/build-apk.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle 8.7
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android platform 34 & build-tools
+        run: |
+          sdkmanager --install "platforms;android-34" "build-tools;34.0.0"
+          yes | sdkmanager --licenses > /dev/null 2>&1 || true
+
+      - name: Sync web app into Android assets
+        run: |
+          cp index.html android/app/src/main/assets/index.html
+          echo "--- assets ---"
+          ls -la android/app/src/main/assets/
+
+      - name: Build debug APK
+        working-directory: android
+        run: gradle --no-daemon --stacktrace assembleDebug
+
+      - name: Collect APK
+        run: |
+          ls -la android/app/build/outputs/apk/debug/
+          cp android/app/build/outputs/apk/debug/app-debug.apk ai-conductor-v1.0.0.apk
+          ls -la ai-conductor-v1.0.0.apk
+          sha256sum ai-conductor-v1.0.0.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ai-conductor-apk
+          path: ai-conductor-v1.0.0.apk
+          if-no-files-found: error
+
+      - name: Attach APK to GitHub Release v1.0.0
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          name: AI 지휘자 · 무료 3AI v1.0.0 (Android APK)
+          body: |
+            ## AI 지휘자 · 무료 3AI — Android APK
+
+            - 휴대폰에서 아래 APK를 내려받아 설치하세요. (설치 시 '출처를 알 수 없는 앱' 허용 필요)
+            - 앱을 열면 상단 **⚙️ API 설정**에서 Gemini / Groq / OpenRouter 무료 API 키를 1개 이상 입력하세요.
+            - API 키는 이 기기(앱 내부 저장소)에만 저장되며 외부로 나가지 않습니다.
+            - 홈 화면 앱(PWA): https://khslks-spec.github.io/ai-conductor/
+          files: ai-conductor-v1.0.0.apk
+          fail_on_unmatched_files: true
+          make_latest: true
