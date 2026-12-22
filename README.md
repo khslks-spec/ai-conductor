@@ -4,7 +4,7 @@
 지휘자 AI가 공통점·차이점을 비교해 **최종 결론 하나**로 정리해 주는 무료 AI 비교 앱입니다.
 
 - 🌐 **홈 화면 앱(PWA)**: https://khslks-spec.github.io/ai-conductor/
-- 📱 **Android APK (Release v1.3.0)**: https://github.com/khslks-spec/ai-conductor/releases/download/v1.3.0/ai-conductor-v1.3.0.apk
+- 📱 **Android APK (Release v1.4.0)**: https://github.com/khslks-spec/ai-conductor/releases/download/v1.4.0/ai-conductor-v1.4.0.apk
 
 ## 사용법
 
@@ -21,11 +21,21 @@
 
 ## 업데이트 내역
 
+### v1.4.0 (2026-12-22)
+- 🔍 **글씨를 훨씬 크고 편하게**: 스마트폰 세로 화면(360~412px)에서도 눈을 찡그리지 않아도 되도록 앱 전체 글씨를 키웠습니다.
+  - **지휘자 최종 결론(메인 답변)**: `14.5px` → **`18px`**, 줄 간격 `1.72` — 매번 읽는 본문이 카카오톡 큰 글씨처럼 넉넉합니다.
+  - **질문 박스** `15px` → **`17.5px`**, **입력창** `15px` → **`17.5px`**, **결론 배지** `12px` → **`14px`**, **카드 제목** `15px` → **`18px`**.
+  - **3AI 개별 답변 시트**: 답변 본문 `13.5px` → **`17px`**(줄 간격 `1.68`), AI 이름 `13.5px` → **`16px`**, 모델명 `11px` → **`13px`**, 상태 알약 `11px` → **`13px`**, 참고 안내 `11.5px` → **`13.5px`**, 시트 제목 **`18px`**, 질문 요약 **`15px`**.
+  - **설정 패널**: 항목 이름 `13px` → **`15.5px`**, 무료 키 발급 링크 `12px` → **`14px`**, 입력칸·선택칸 `14px` → **`16px`**, 안내 문구 `12px` → **`14px`**, 저장 버튼 `14px` → **`16px`**, 연결 상태 칩 `12px` → **`13.5px`**.
+  - **기록·첨부·토스트**: 최근 질문 `13.5px` → **`16px`**, 시간 `11.5px` → **`13px`**, 첨부 칩 `12px` → **`14px`**, 첨부 크기 `10.5px` → **`12.5px`**, 첨부 안내 `12px` → **`14px`**, 토스트 `13px` → **`15px`**, 복사·닫기 버튼 `12px` → **`14px`**(엄지로 누르기 편한 여백).
+  - **헤더**: 모바일에서 제목을 12px까지 줄이지 않고 **`AI 지휘자` `16.5px` + `v1.4.0` `11px`**로 크게 표시, 좁은 화면(≤480px)에서는 부제 `· 무료 3AI`를 숨겨 한 줄 유지. `3AI`·`⚙️ API 설정` 버튼은 **`13.5px`·높이 `38px`**, 로고는 `34px×34px`.
+- v1.3.0의 흰 배경(#ffffff)·검정 글씨(#111111), 메인 화면은 질문 + 🎼 지휘자 최종 결론만, 3AI 시트, + 첨부 버튼, 같은 서명 키·`applicationId`(`com.khslks.aiconductor`)·`localStorage` 키를 그대로 유지합니다. `versionCode 5` / `versionName 1.4.0`.
+
 ### v1.3.0 (2026-12-22)
 - 🧹 **첫 화면 예시 질문 카드 삭제**: 첫 화면 위쪽의 `소방감리 준비 3가지 · 유튜브 조회수 팁 · 허리 편한 이동 팁` 예시 질문 버튼 3개를 완전히 지웠습니다. 앱을 열면 헤더와 입력창(+ 버튼)만 있는 깔끔한 흰 화면입니다.
 - 🎼 **메인 화면에는 지휘자 최종 결론만**: 질문 아래에는 **🎼 지휘자 최종 결론** 카드 하나만 보입니다. 실행 중에는 카드 안에 `세 AI 응답 대기 중… (Gemini · Groq · OpenRouter)` → `지휘자가 최종 결론 정리 중…` 진행 문구가 표시되고, 메인 화면의 복사 버튼은 `최종 결론 복사` 하나로 정리했습니다.
 - 🤖 **세 AI 개별 답변은 헤더의 3AI 버튼으로**: ⚙️ API 설정 옆의 작은 **3AI** 버튼을 누르면 아래에서 흰색 창이 올라와 Gemini · Groq · OpenRouter 개별 답변 카드(상태·모델명·오류/참고 안내 포함)를 보여 줍니다. `닫기`·`전체 결과 복사` 버튼이 있으며, 아직 질문한 적이 없으면 `아직 질문 결과가 없어요.`라고 나옵니다. 예전 기록을 눌러 열어도 메인 결론과 개별 답변이 함께 복원됩니다.
-- v1.2.0의 흰 배경(#ffffff)·검정 글씨(#111111), 설정 안 연결 상태 칩 3개, 동그란 **+** 첨부 버튼, 사진·PDF·문서 첨부, 같은 서명 키·`applicationId`(`com.khslks.aiconductor`)·`localStorage` 키를 그대로 유지합니다. `versionCode 4` / `versionName 1.3.0`.
+- v1.2.0의 흰 배경(#ffffff)·검정 글씨(#111111), 설정 안 연결 상태 칩 3개, 동그란 **+** 첨부 버튼, 사진·PDF·문서 첨부, 같은 서명 키·`applicationId`(`com.khslks.aiconductor`)·`localStorage` 키를 그대로 유지합니다. `versionCode 5` / `versionName 1.4.0`.
 
 ### v1.2.0 (2026-12-22)
 - 🔌 **연결 상태 3개를 설정 안으로**: 메인 화면 상단의 `Gemini / Groq / OpenRouter 연결됨` 칩 3개를 **⚙️ API 설정** 패널 맨 위로 옮겨 메인 화면을 깔끔하게 정리했습니다. 설정을 열면 예전처럼 초록/노랑/회색 점으로 연결 상태를 볼 수 있습니다.
@@ -69,7 +79,7 @@
   `https://khslks-spec.github.io/ai-conductor/` 에 배포됩니다.
   (루트의 `index.html`·`manifest.webmanifest`·`sw.js`·아이콘을 그대로 사용)
 - **Android APK**: `android/` 프로젝트를 `gradle assembleDebug`로 빌드합니다.
-  `compileSdk 34` / `targetSdk 34` / `minSdk 24`, `versionCode 4` / `versionName 1.3.0`, `INTERNET` 권한, `usesCleartextTraffic="false"`.
+  `compileSdk 34` / `targetSdk 34` / `minSdk 24`, `versionCode 5` / `versionName 1.4.0`, `INTERNET` 권한, `usesCleartextTraffic="false"`.
   `MainActivity.java`: `file:///android_asset/index.html` 로드, JavaScript·DOM storage·file 액세스 허용,
   흰 상태바·내비게이션 바 + 어두운 시스템 아이콘, WebView 자동 다크 변환 끔,
   외부 링크는 시스템 브라우저로 열기, 뒤로가기(두 번 누르면 종료), 클립보드 복사 브리지,
